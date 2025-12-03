@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Настройки связи — {{ link.name }}</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 16px 20px;
+      background-color: #1f2125;
+      color: #e3e3e3;
+    }
+    a {
+      color: #4aa3a2;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .top-nav {
+      margin-bottom: 10px;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background-color: #2a2c30;
+      color: #d0d0d0;
+      font-size: 13px;
+    }
+    .top-nav a.active {
+      background-color: #383c42;
+      color: #ffffff;
+    }
+
+    .card {
+      background-color: #26292e;
+      border: 1px solid #3a3d42;
+      border-radius: 6px;
+      padding: 14px 16px;
+      max-width: 760px;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 8px 0 12px 0;
+    }
+
+    .group-box {
+      border: 1px solid #3a3d42;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      background-color: #2a2d33;
+    }
+    .group-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .form-row label {
+      width: 140px;
+      margin-right: 8px;
+      color: #c3c6cc;
+    }
+    .form-row input[type="text"],
+    .form-row input[type="number"],
+    .form-row select {
+      flex: 1;
+      min-width: 0;
+      padding: 3px 6px;
+      background-color: #1f2125;
+      border: 1px solid #3a3d42;
+      border-radius: 3px;
+      color: #e3e3e3;
+      font-size: 13px;
+    }
+    .form-row input.small {
+      width: 80px;
+      flex: 0 0 auto;
+    }
+    .checkbox-row {
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .checkbox-row label {
+      cursor: pointer;
+    }
+
+    .footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn {
+      border-radius: 4px;
+      border: 1px solid #50545b;
+      padding: 4px 14px;
+      font-size: 13px;
+      background-color: #33363b;
+      color: #f0f0f0;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #3d4147;
+    }
+    .btn-primary {
+      background-color: #4aa3a2;
+      border-color: #3a8281;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background-color: #3f8e8d;
+    }
+    .muted {
+      color: #9a9da4;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="/ui/copy" class="active">Копирование</a>
+    <a href="/ui/dashboard">Дашборд</a>
+    <a href="/ui/jobs">История</a>
+  </div>
+
+  <h1>{% if is_new %}Новая связь{% else %}Настройки связи{% endif %}</h1>
+  <p class="muted" style="margin-top:0;margin-bottom:10px;">
+    Хост: {{ link.host.name if link.host else link.host_id }} | ID: {{ link.id }}
+  </p>
+
+  <div class="card">
+    <form method="post" action="{% if is_new %}/ui/links/create{% else %}/ui/links/{{ link.id }}/update{% endif %}">
+      <div class="group-box">
+        <div class="group-title">Основные настройки</div>
+
+        <div class="form-row">
+          <label for="host_id">Хост:</label>
+          <select name="host_id" id="host_id">
+            {% for h in hosts %}
+              <option value="{{ h.id }}" {% if h.id == link.host_id %}selected{% endif %}>
+                {{ h.id }} — {{ h.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="name">Имя связи:</label>
+          <input type="text" id="name" name="name" value="{{ link.name }}" />
+        </div>
+
+        <div class="form-row">
+          <label for="src">Источник:</label>
+          <input type="text" id="src" name="src" value="{{ link.src }}" />
+        </div>
+
+        <div class="form-row">
+          <label for="dst">Назначение:</label>
+          <input type="text" id="dst" name="dst" value="{{ link.dst }}" />
+        </div>
+
+        <div class="checkbox-row">
+          <label>
+            <input type="checkbox" name="enabled" {% if link.enabled %}checked{% endif %}>
+            Включена
+          </label>
+        </div>
+
+        <div class="checkbox-row">
+          <label>
+            <input type="checkbox" name="overwrite" {% if link.overwrite %}checked{% endif %}>
+            Перезаписывать существующие файлы
+          </label>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-title">Проверка и целостность</div>
+
+        <div class="form-row">
+          <label for="integrity_mode">Уровень проверки:</label>
+          <select id="integrity_mode" name="integrity_mode">
+            <option value="none" {% if link.integrity_mode == "none" %}selected{% endif %}>Без проверки (максимальная скорость)</option>
+            <option value="quick" {% if link.integrity_mode == "quick" %}selected{% endif %}>Быстрая проверка</option>
+            <option value="thorough" {% if link.integrity_mode == "thorough" %}selected{% endif %}>Тщательная проверка</option>
+            <option value="full" {% if link.integrity_mode == "full" %}selected{% endif %}>Полная проверка</option>
+          </select>
+        </div>
+
+        <div class="checkbox-row">
+          <label>
+            <input type="checkbox" name="verify_size" {% if link.verify_size %}checked{% endif %}>
+            Проверять размер файлов
+          </label>
+        </div>
+        <div class="checkbox-row">
+          <label>
+            <input type="checkbox" name="verify_mtime" {% if link.verify_mtime %}checked{% endif %}>
+            Сравнивать дату изменения
+          </label>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-title">Дополнительные проверки</div>
+
+        <div class="form-row">
+          <label for="max_file_age_days">Проверять возраст файла:</label>
+          <input class="small" type="number" id="max_file_age_days" name="max_file_age_days"
+                 value="{{ link.max_file_age_days if link.max_file_age_days is not none else '' }}" min="0">
+          <span class="muted" style="margin-left:6px;">Файл старше (дней). Пусто — не проверять.</span>
+        </div>
+
+        <div class="form-row">
+          <label for="min_files_expected">Ожидаемое число файлов (min):</label>
+          <input class="small" type="number" id="min_files_expected" name="min_files_expected"
+                 value="{{ link.min_files_expected if link.min_files_expected is not none else '' }}" min="0">
+        </div>
+        <div class="form-row">
+          <label for="max_files_expected">Ожидаемое число файлов (max):</label>
+          <input class="small" type="number" id="max_files_expected" name="max_files_expected"
+                 value="{{ link.max_files_expected if link.max_files_expected is not none else '' }}" min="0">
+        </div>
+
+        <div class="form-row">
+          <label for="min_total_bytes">min объём (байт):</label>
+          <input class="small" type="number" id="min_total_bytes" name="min_total_bytes"
+                 value="{{ link.min_total_bytes if link.min_total_bytes is not none else '' }}" min="0">
+        </div>
+        <div class="form-row">
+          <label for="max_total_bytes">max объём (байт):</label>
+          <input class="small" type="number" id="max_total_bytes" name="max_total_bytes"
+                 value="{{ link.max_total_bytes if link.max_total_bytes is not none else '' }}" min="0">
+        </div>
+
+        <p class="muted">Пустые поля означают отсутствие ограничения.</p>
+      </div>
+
+      <div class="footer">
+        <a href="/ui/copy" class="btn">Отмена</a>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

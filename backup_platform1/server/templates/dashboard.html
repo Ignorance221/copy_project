@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard — Backup Platform</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 4px 6px; }
+    th { background: #f0f0f0; }
+
+    .progress-bar {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      background: #eee;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #4caf50;
+      width: 0%;
+      transition: width 0.3s linear;
+    }
+    .job-status-running { color: #0a0; font-weight: bold; }
+    .job-status-pending { color: #c80; }
+    .job-status-success { color: #0a0; }
+    .job-status-warning { color: #c80; }
+    .job-status-failed { color: #c00; font-weight: bold; }
+    .job-status-canceled { color: #777; }
+  
+    .top-nav {
+      margin-bottom: 12px;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #0366d6;
+      font-weight: 500;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="/ui/copy">Копирование</a>
+    <a href="/ui/dashboard" class="active">Дашборд</a>
+    <a href="/ui/jobs">История</a>
+  </div>
+
+  
+
+  <h1>Dashboard</h1>
+
+  {% if not jobs %}
+    <p>Сейчас нет активных задач.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Job ID</th>
+          <th>Host</th>
+          <th>Статус</th>
+          <th>Прогресс</th>
+          <th>Файлы</th>
+          <th>Байт</th>
+          <th>Открыть</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for job in jobs %}
+        <tr data-job-id="{{ job.id }}">
+          <td>{{ job.id }}</td>
+          <td>{{ job.host.name if job.host else job.host_id }}</td>
+          <td class="job-status job-status-{{ job.status }}">{{ job.status }}</td>
+          <td>
+            <div class="progress-bar">
+              <div class="progress-bar-fill"></div>
+            </div>
+          </td>
+          <td class="files-cell">–</td>
+          <td class="bytes-cell">–</td>
+          <td><a href="/ui/jobs/{{ job.id }}">детали</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <script>
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return "0 B";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      const num = bytes / Math.pow(1024, i);
+      return num.toFixed(1) + " " + units[i];
+    }
+
+    async function updateJobRow(row) {
+      const jobId = row.dataset.jobId;
+      try {
+        const resp = await fetch(`/api/v1/jobs/${jobId}/progress`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        const filesCell = row.querySelector(".files-cell");
+        const bytesCell = row.querySelector(".bytes-cell");
+        const statusCell = row.querySelector(".job-status");
+        const barFill = row.querySelector(".progress-bar-fill");
+
+        const processedFiles = data.processed_files || 0;
+        const totalFiles = data.total_files || 0;
+
+        filesCell.textContent = totalFiles
+          ? `${processedFiles} / ${totalFiles}`
+          : `${processedFiles}`;
+
+        bytesCell.textContent = formatBytes(data.processed_bytes || 0);
+
+        statusCell.textContent = data.status;
+        statusCell.className = "job-status job-status-" + data.status;
+
+        let percent = 0;
+        if (totalFiles > 0) {
+          percent = Math.min(100, (processedFiles / totalFiles) * 100);
+        }
+
+        const terminal = ["success", "warning", "failed", "canceled"];
+        if (terminal.includes(data.status)) {
+          percent = 100;
+        }
+
+        barFill.style.width = percent + "%";
+      } catch (e) {
+        console.error("Failed to update job", jobId, e);
+      }
+    }
+
+    function pollJobs() {
+      const rows = document.querySelectorAll("tr[data-job-id]");
+      rows.forEach(updateJobRow);
+    }
+
+    setInterval(pollJobs, 2000);
+    pollJobs();
+  </script>
+</body>
+</html>

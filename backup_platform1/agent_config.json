@@ -1,0 +1,24 @@
+{
+  "host": {
+    "id": "host-1",
+    "name": "dev-windows",
+    "os": "windows",
+    "agent_version": "0.1.0",
+    "enabled": true
+  },
+  "links": [
+    {
+      "id": "link-1",
+      "name": "Demo link",
+      "src": "D:\\backup_platform_p\\demo_src",
+      "dst": "D:\\backup_platform_p\\demo_dst",
+      "enabled": true,
+      "settings": {
+        "run_mode": "run",
+        "overwrite": true,
+        "verify_size": true,
+        "verify_mtime": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Задача {{ job_id }} — Backup Platform</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 3px 6px; }
+    th { background: #f0f0f0; }
+    .status-ok { color: #0a0; }
+    .status-error { color: #c00; font-weight: bold; }
+    .status-changed, .status-skipped { color: #c80; }
+    .summary { margin-bottom: 16px; }
+    .summary td { padding: 2px 6px; border: none; }
+  
+    .top-nav {
+      margin-bottom: 12px;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #0366d6;
+      font-weight: 500;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="/ui/dashboard">Dashboard</a>
+    <a href="/ui/hosts">Хосты</a>
+    <a href="/ui/jobs">Задачи</a>
+    <a href="/ui/links">Связи</a>
+  </div>
+
+  <h1>Задача {{ job_id }}</h1>
+  <p>
+    <a href="/ui/jobs">← к списку задач</a> |
+    <a href="/ui/hosts">Хосты</a>
+  </p>
+
+  <div class="summary">
+    <table>
+      <tr>
+        <td><strong>Host ID:</strong></td>
+        <td>{{ job.host_id }}</td>
+        {% if host %}
+          <td><strong>Host name:</strong></td>
+          <td>{{ host.name }} ({{ host.os }})</td>
+        {% endif %}
+      </tr>
+      <tr>
+        <td><strong>Статус:</strong></td>
+        <td>{{ job.status }}</td>
+        <td><strong>Создана:</strong></td>
+        <td>{{ job.created_at }}</td>
+      </tr>
+      <tr>
+        <td><strong>Файлы всего:</strong></td>
+        <td>{{ job.total_files }}</td>
+        <td><strong>Ошибок:</strong></td>
+        <td>{{ job.error_files }}</td>
+      </tr>
+      <tr>
+        <td><strong>Предупреждений:</strong></td>
+        <td>{{ job.warning_files }}</td>
+        <td><strong>Байт всего:</strong></td>
+        <td>{{ job.total_bytes }}</td>
+      </tr>
+      <tr>
+        <td><strong>Начало:</strong></td>
+        <td>{{ job.started_at }}</td>
+        <td><strong>Окончание:</strong></td>
+        <td>{{ job.finished_at }}</td>
+      </tr>
+      {% if job.error_message %}
+      <tr>
+        <td><strong>Ошибка:</strong></td>
+        <td colspan="3">{{ job.error_message }}</td>
+      </tr>
+      {% endif %}
+    </table>
+  </div>
+
+  <h2>Файлы</h2>
+
+  {% if files %}
+    <table>
+      <thead>
+        <tr>
+          <th>Статус</th>
+          <th>Размер (байт)</th>
+          <th>Источник</th>
+          <th>Назначение</th>
+          <th>Сообщение</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for f in files %}
+        {% set sclass = "status-" + f.status %}
+        <tr>
+          <td class="{{ sclass }}">{{ f.status }}</td>
+          <td>{{ f.size_bytes }}</td>
+          <td>{{ f.src }}</td>
+          <td>{{ f.dst }}</td>
+          <td>{{ f.message or "" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Для этой задачи пока нет файлов (агент ещё не прислал результаты).</p>
+  {% endif %}
+</body>
+</html>

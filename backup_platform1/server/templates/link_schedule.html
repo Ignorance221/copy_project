@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Планировщик — {{ link.name }}</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #1f2125;
+      color: #e3e3e3;
+    }
+    a {
+      color: #4aa3a2;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background-color: #2a2c30;
+      color: #d0d0d0;
+      font-size: 13px;
+    }
+    .top-nav a.active {
+      background-color: #383c42;
+      color: #ffffff;
+    }
+    .card {
+      border: 1px solid #3a3d42;
+      border-radius: 4px;
+      padding: 10px 12px;
+      background-color: #26292e;
+      max-width: 640px;
+      margin-top: 12px;
+    }
+    .group-box {
+      border: 1px solid #3a3d42;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background-color: #2a2d33;
+    }
+    .group-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    label {
+      font-size: 13px;
+    }
+    .dow-row label {
+      margin-right: 8px;
+    }
+    input[type="text"], input[type="time"] {
+      background-color: #1f2125;
+      border: 1px solid #3a3d42;
+      border-radius: 3px;
+      color: #e3e3e3;
+      padding: 3px 6px;
+      font-size: 13px;
+    }
+    .muted { color: #9a9da4; font-size: 12px; }
+    .btn {
+      border-radius: 4px;
+      border: 1px solid #50545b;
+      padding: 4px 14px;
+      font-size: 13px;
+      background-color: #33363b;
+      color: #f0f0f0;
+      cursor: pointer;
+    }
+    .btn:hover { background-color: #3d4147; }
+    .btn-primary {
+      background-color: #4aa3a2;
+      border-color: #3a8281;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background-color: #3f8e8d; }
+    .footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="/ui/copy" class="active">Копирование</a>
+    <a href="/ui/dashboard">Дашборд</a>
+    <a href="/ui/jobs">История</a>
+  </div>
+
+  <h1>Планировщик для связи</h1>
+
+  <div class="card">
+    <p><strong>{{ link.name }}</strong></p>
+    <p class="muted">Источник: {{ link.src }}<br>Назначение: {{ link.dst }}</p>
+
+    {% set dow = (link.schedule_days_of_week or "").split(",") if link.schedule_days_of_week else [] %}
+
+    <form method="post" action="/ui/links/{{ link.id }}/schedule">
+      <div class="group-box">
+        <div class="group-title">Дни недели</div>
+        <div class="dow-row">
+          <label><input type="checkbox" name="days_of_week" value="mon" {% if 'mon' in dow %}checked{% endif %}> Пн</label>
+          <label><input type="checkbox" name="days_of_week" value="tue" {% if 'tue' in dow %}checked{% endif %}> Вт</label>
+          <label><input type="checkbox" name="days_of_week" value="wed" {% if 'wed' in dow %}checked{% endif %}> Ср</label>
+          <label><input type="checkbox" name="days_of_week" value="thu" {% if 'thu' in dow %}checked{% endif %}> Чт</label>
+          <label><input type="checkbox" name="days_of_week" value="fri" {% if 'fri' in dow %}checked{% endif %}> Пт</label>
+          <label><input type="checkbox" name="days_of_week" value="sat" {% if 'sat' in dow %}checked{% endif %}> Сб</label>
+          <label><input type="checkbox" name="days_of_week" value="sun" {% if 'sun' in dow %}checked{% endif %}> Вс</label>
+        </div>
+        <p class="muted">Если ничего не выбрано — любой день недели.</p>
+      </div>
+
+      <div class="group-box">
+        <div class="group-title">Дни месяца</div>
+        <p>
+          <input type="text" name="days_of_month" value="{{ link.schedule_days_of_month or '' }}" placeholder="например: 1,10,20">
+        </p>
+        <p class="muted">Пусто — любой день месяца. Можно перечислить числа через запятую.</p>
+      </div>
+
+      <div class="group-box">
+        <div class="group-title">Время запуска</div>
+        <p>
+          <input type="time" name="schedule_time" value="{{ link.schedule_time or '' }}">
+        </p>
+        <p class="muted">Указывайте локальное время сервера. Например: 12:00.</p>
+      </div>
+
+      <div class="footer">
+        <a href="/ui/copy" class="btn">Отмена</a>
+        <button type="submit" class="btn btn-primary">Сохранить расписание</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

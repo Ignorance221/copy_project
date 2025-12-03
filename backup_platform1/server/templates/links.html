@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Связи (Links) — Backup Platform</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 3px 6px; }
+    th { background: #f0f0f0; }
+    .form-block { margin-bottom: 16px; padding: 8px; border: 1px solid #ddd; background: #fafafa; }
+    .small-input { width: 90px; }
+  
+    .top-nav {
+      margin-bottom: 12px;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #0366d6;
+      font-weight: 500;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="/ui/copy">Копирование</a>
+    <a href="/ui/dashboard">Дашборд</a>
+    <a href="/ui/jobs">История</a>
+    <a href="/ui/links" class="active">Связи</a>
+  </div>
+
+  
+
+  <h1>Связи (Links)</h1>
+  <p>
+    <a href="/ui/hosts">Хосты</a> |
+    <a href="/ui/jobs">Задачи</a>
+  </p>
+
+  <div class="form-block">
+    <h2>Создать новую связь</h2>
+    {% if hosts %}
+      <form method="post" action="/ui/links/create">
+        <div>
+          <label for="host_id">Хост:</label>
+          <select name="host_id" id="host_id">
+            {% for h in hosts %}
+              <option value="{{ h.id }}">{{ h.id }} — {{ h.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="name">Название:</label>
+          <input type="text" id="name" name="name" placeholder="Например: Backup to NAS" style="width: 300px;">
+        </div>
+        <div>
+          <label for="src">Источник (src):</label>
+          <input type="text" id="src" name="src" placeholder="D:\data" style="width: 300px;">
+        </div>
+        <div>
+          <label for="dst">Назначение (dst):</label>
+          <input type="text" id="dst" name="dst" placeholder="D:\backup" style="width: 300px;">
+        </div>
+        <div>
+          <label>
+            <input type="checkbox" name="enabled" checked>
+            Включена
+          </label>
+        </div>
+        <div>
+          <label>
+            <input type="checkbox" name="overwrite">
+            Перезаписывать существующие файлы (overwrite)
+          </label>
+        </div>
+        <div>
+          <label>
+            <input type="checkbox" name="verify_size" checked>
+            Проверять размер (verify_size)
+          </label>
+        </div>
+        <div>
+          <label>
+            <input type="checkbox" name="verify_mtime" checked>
+            Проверять время изменения (verify_mtime)
+          </label>
+        </div>
+        <div>
+          <label for="integrity_mode">Режим целостности:</label>
+          <select id="integrity_mode" name="integrity_mode">
+            <option value="none">none</option>
+            <option value="quick">quick</option>
+            <option value="thorough">thorough</option>
+            <option value="full">full</option>
+          </select>
+        </div>
+
+        <fieldset style="margin-top: 8px;">
+          <legend>Лимиты и ожидания (опционально)</legend>
+          <div>
+            <label for="min_files_expected">min файлов:</label>
+            <input class="small-input" type="number" id="min_files_expected" name="min_files_expected" min="0">
+            &nbsp;
+            <label for="max_files_expected">max файлов:</label>
+            <input class="small-input" type="number" id="max_files_expected" name="max_files_expected" min="0">
+          </div>
+          <div>
+            <label for="min_total_bytes">min байт:</label>
+            <input class="small-input" type="number" id="min_total_bytes" name="min_total_bytes" min="0">
+            &nbsp;
+            <label for="max_total_bytes">max байт:</label>
+            <input class="small-input" type="number" id="max_total_bytes" name="max_total_bytes" min="0">
+          </div>
+          <div>
+            <label for="max_file_age_days">max возраст файлов (дней):</label>
+            <input class="small-input" type="number" id="max_file_age_days" name="max_file_age_days" min="0">
+          </div>
+          <p style="font-size: 12px; color: #555;">
+            Пустое значение означает “без ограничения”.
+          </p>
+        </fieldset>
+
+        <div style="margin-top: 8px;">
+          <button type="submit">Создать связь</button>
+        </div>
+      </form>
+    {% else %}
+      <p>Нет хостов. Сначала запусти агента, чтобы он отправил heartbeat.</p>
+    {% endif %}
+  </div>
+
+  <h2>Существующие связи</h2>
+
+  {% if links %}
+    <table>
+      <thead>
+        <tr>
+          <th>Link ID</th>
+          <th>Host ID</th>
+          <th>Название</th>
+          <th>Источник (src)</th>
+          <th>Назначение (dst)</th>
+          <th>Вкл</th>
+          <th>overwrite</th>
+          <th>verify_size</th>
+          <th>verify_mtime</th>
+          <th>integrity</th>
+          <th>min/max файлов</th>
+          <th>min/max байт</th>
+          <th>max возраст (дней)</th>
+          <th>Создана</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for ln in links %}
+        <tr>
+          <td>{{ ln.id }}</td>
+          <td>{{ ln.host_id }}</td>
+          <td>{{ ln.name }}</td>
+          <td>{{ ln.src }}</td>
+          <td>{{ ln.dst }}</td>
+          <td>{{ "yes" if ln.enabled else "no" }}</td>
+          <td>{{ "yes" if ln.overwrite else "no" }}</td>
+          <td>{{ "yes" if ln.verify_size else "no" }}</td>
+          <td>{{ "yes" if ln.verify_mtime else "no" }}</td>
+          <td>{{ ln.integrity_mode }}</td>
+          <td>
+            {% if ln.min_files_expected is not none %}{{ ln.min_files_expected }}{% else %}-{% endif %}
+            /
+            {% if ln.max_files_expected is not none %}{{ ln.max_files_expected }}{% else %}-{% endif %}
+          </td>
+          <td>
+            {% if ln.min_total_bytes is not none %}{{ ln.min_total_bytes }}{% else %}-{% endif %}
+            /
+            {% if ln.max_total_bytes is not none %}{{ ln.max_total_bytes }}{% else %}-{% endif %}
+          </td>
+          <td>
+            {% if ln.max_file_age_days is not none %}{{ ln.max_file_age_days }}{% else %}-{% endif %}
+          </td>
+          <td>{{ ln.created_at }}</td>
+          <td>
+            <a href="/ui/links/{{ ln.id }}/edit">Редактировать</a>
+            <form method="post" action="/ui/links/{{ ln.id }}/delete" style="display:inline;">
+              <button type="submit" style="margin-left: 4px;">Удалить</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Связей пока нет. Создай первую связь через форму выше.</p>
+  {% endif %}
+</body>
+</html>

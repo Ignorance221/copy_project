@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Задачи — Backup Platform</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 4px 8px; }
+    th { background: #f0f0f0; }
+    .status-success { color: #0a0; }
+    .status-failed { color: #c00; }
+    .status-warning { color: #c80; }
+    .form-block { margin-bottom: 16px; padding: 8px; border: 1px solid #ddd; background: #fafafa; }
+  
+    .top-nav {
+      margin-bottom: 12px;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #0366d6;
+      font-weight: 500;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="/ui/copy">Копирование</a>
+    <a href="/ui/dashboard">Дашборд</a>
+    <a href="/ui/jobs" class="active">История</a>
+  </div>
+
+  
+
+  <h1>Задачи (Jobs)</h1>
+  <p>
+    <a href="/ui/hosts">Хосты</a>
+  </p>
+
+  <div class="form-block">
+    <h2>Создать новую задачу</h2>
+    {% if hosts %}
+      <form method="post" action="/ui/jobs/create">
+        <label for="host_id">Хост:</label>
+        <select name="host_id" id="host_id">
+          {% for h in hosts %}
+            <option value="{{ h.id }}">{{ h.id }} — {{ h.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Создать</button>
+      </form>
+      <p style="font-size: 12px; color: #555;">
+        Агент должен быть запущен и периодически опрашивать сервер, чтобы взять это задание.
+      </p>
+    {% else %}
+      <p>Нет доступных хостов. Сначала запусти агента, чтобы он отправил heartbeat.</p>
+    {% endif %}
+  </div>
+
+  {% if jobs %}
+    <h2>Завершённые задачи</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Job ID</th>
+          <th>Host ID</th>
+          <th>Статус</th>
+          <th>Файлов всего</th>
+          <th>Ошибок</th>
+          <th>Предупреждений</th>
+          <th>Байт всего</th>
+          <th>Создана</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for j in jobs %}
+        {% set status_class = "status-" + j.status %}
+        <tr>
+          <td><a href="/ui/jobs/{{ j.id }}">{{ j.id }}</a></td>
+          <td>{{ j.host_id }}</td>
+          <td class="{{ status_class }}">{{ j.status }}</td>
+          <td>{{ j.total_files }}</td>
+          <td>{{ j.error_files }}</td>
+          <td>{{ j.warning_files }}</td>
+          <td>{{ j.total_bytes }}</td>
+          <td>{{ j.created_at }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <h2>Завершённые задачи</h2>
+    <p>Пока нет завершённых задач. Создай задачу и дождись выполнения агентом.</p>
+  {% endif %}
+</body>
+</html>

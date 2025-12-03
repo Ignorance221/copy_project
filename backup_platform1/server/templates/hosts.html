@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Хосты — Backup Platform</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #1f2125;
+      color: #e3e3e3;
+    }
+    a {
+      color: #4aa3a2;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+      background-color: #26292e;
+    }
+    th, td {
+      border: 1px solid #3f4348;
+      padding: 4px 8px;
+    }
+    th {
+      background: #2d3035;
+    }
+
+    .top-nav {
+      margin-bottom: 12px;
+    }
+    .top-nav a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #4aa3a2;
+      font-weight: 500;
+    }
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+    .create-job-btn {
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid #3a8281;
+      background-color: #4aa3a2;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .create-job-btn:hover {
+      background-color: #3f8e8d;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="/ui/dashboard">Dashboard</a>
+    <a href="/ui/hosts">Хосты</a>
+    <a href="/ui/jobs">Задачи</a>
+    <a href="/ui/links">Связи</a>
+  </div>
+
+  <h1>Хосты (агенты)</h1>
+
+  {% if hosts %}
+    <table>
+      <thead>
+        <tr>
+          <th>Host ID</th>
+          <th>Имя</th>
+          <th>OS</th>
+          <th>Версия агента</th>
+          <th>Последний heartbeat</th>
+          <th>Задача</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for h in hosts %}
+        <tr>
+          <td>{{ h.id }}</td>
+          <td>{{ h.name }}</td>
+          <td>{{ h.os }}</td>
+          <td>{{ h.agent_version or "" }}</td>
+          <td>{{ h.last_seen or "" }}</td>
+          <td>
+            <form method="post" action="/ui/jobs/create" style="margin:0;">
+              <input type="hidden" name="host_id" value="{{ h.id }}">
+              <button type="submit" class="create-job-btn">
+                Создать задачу
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Пока ни один агент не присылал heartbeat.</p>
+  {% endif %}
+</body>
+</html>

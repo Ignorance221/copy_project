@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Копирование — Backup Platform</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #1f2125;
+      color: #e3e3e3;
+    }
+    a {
+      color: #4aa3a2;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .top-bar {
+      background-color: #2a2c30;
+      border-bottom: 1px solid #3a3d42;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+    }
+    .top-tabs a {
+      margin-right: 12px;
+      padding: 4px 10px;
+      border-radius: 4px 4px 0 0;
+      background-color: #2a2c30;
+      color: #d0d0d0;
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .top-tabs a.active {
+      background-color: #383c42;
+      color: #ffffff;
+    }
+    .top-tabs a:hover {
+      background-color: #343840;
+    }
+
+    .page {
+      display: flex;
+      height: calc(100vh - 40px);
+    }
+    .panel-left {
+      width: 40%;
+      border-right: 1px solid #3a3d42;
+      background-color: #1f2125;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-right {
+      flex: 1;
+      background-color: #26292e;
+      padding: 10px 14px;
+      box-sizing: border-box;
+    }
+
+    .panel-header {
+      padding: 8px 10px;
+      border-bottom: 1px solid #3a3d42;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .scroll-y {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .links-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .links-table th,
+    .links-table td {
+      border-bottom: 1px solid #2a2c30;
+      padding: 3px 6px;
+    }
+    .links-table th {
+      background-color: #26292e;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .links-table tr.link-row {
+      cursor: pointer;
+    }
+    .links-table tr.link-row:hover {
+      background-color: #2c3036;
+    }
+    .links-table tr.link-row.active {
+      background-color: #26452f;
+    }
+    .links-table tr.link-row.inactive {
+      color: #777777;
+    }
+    .links-table tr.link-row.inactive.selected {
+      background-color: #453131;
+    }
+    .links-table tr.link-row.selected {
+
+      background-color: #2c3036;
+    }
+    .links-table tr.link-row.selected {
+      background-color: #3a4b4a;
+    }
+
+    .bottom-buttons {
+      border-top: 1px solid #3a3d42;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid #50545b;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      background-color: #33363b;
+      color: #f0f0f0;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #3d4147;
+    }
+    .btn-primary {
+      background-color: #4aa3a2;
+      border-color: #3a8281;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background-color: #3f8e8d;
+    }
+
+    .field-row {
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .field-row label {
+      display: inline-block;
+      width: 120px;
+      color: #babdc4;
+    }
+    .field-row input {
+      width: 70%;
+      padding: 3px 6px;
+      background-color: #1f2125;
+      border: 1px solid #3a3d42;
+      border-radius: 3px;
+      color: #e3e3e3;
+      font-size: 13px;
+    }
+
+    .group-box {
+      border: 1px solid #3a3d42;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background-color: #2a2d33;
+    }
+    .group-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    select {
+      background-color: #1f2125;
+      color: #e3e3e3;
+      border: 1px solid #3a3d42;
+      border-radius: 3px;
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+    .muted {
+      color: #9a9da4;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-tabs">
+      <a href="/ui/copy" class="active">Копирование</a>
+      <a href="/ui/dashboard">Дашборд</a>
+      <a href="/ui/jobs">История</a>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="panel-left">
+      <div class="panel-header">
+        <span>Связи для копирования</span>
+        <div>
+          <span class="muted">Профиль:</span>
+          <select>
+            <option>Шаблон</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll-y">
+        {% if links %}
+          <table class="links-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Хост</th>
+                <th>Имя</th>
+                <th>Источник</th>
+                <th>Назначение</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for link in links %}
+              <tr class="link-row {% if link.enabled %}active{% else %}inactive{% endif %}" data-link-id="{{ link.id }}"
+                  data-link-name="{{ link.name }}"
+                  data-link-src="{{ link.src }}"
+                  data-link-dst="{{ link.dst }}"
+                  data-link-host="{{ link.host.name if link.host else link.host_id }}">
+                <td>{{ loop.index }}</td>
+                <td>{{ link.host.name if link.host else link.host_id }}</td>
+                <td>{{ link.name }}</td>
+                <td>{{ link.src }}</td>
+                <td>{{ link.dst }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div style="padding:8px;">Пока нет ни одной связи.</div>
+        {% endif %}
+      </div>
+      <div class="bottom-buttons">
+        <button id="btn-add" class="btn">Добавить…</button>
+        <button id="btn-edit" class="btn" disabled>Изменить…</button>
+        <form id="delete-form" method="post" style="display:inline;" onsubmit="return confirm('Удалить выбранную связь?');">
+          <input type="hidden" name="link_id" id="delete-link-id" value="">
+          <button id="btn-delete" type="submit" class="btn" formaction="" disabled>Удалить</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel-right">
+      <div class="group-box">
+        <div class="group-title">Текущая связь</div>
+        <div class="field-row">
+          <label>Хост:</label>
+          <span id="cur-host" class="muted">не выбрана</span>
+        </div>
+        <div class="field-row">
+          <label>Имя:</label>
+          <input type="text" id="cur-name" readonly value="">
+        </div>
+        <div class="field-row">
+          <label>Источник:</label>
+          <input type="text" id="cur-src" readonly value="">
+        </div>
+        <div class="field-row">
+          <label>Назначение:</label>
+          <input type="text" id="cur-dst" readonly value="">
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-title">Планировщик</div>
+        <p class="muted">
+          Кнопка «Планировщик…» откроет страницу с расписанием для выбранной связи.
+        </p>
+        <button id="btn-schedule" class="btn" disabled>Планировщик…</button>
+        <div style="margin-top:8px;">
+          <button id="btn-copy-now" class="btn-primary" disabled>Копировать сейчас</button>
+          <button id="btn-activate" class="btn" disabled style="margin-left:6px;">Копировать (по расписанию)</button>
+          <button id="btn-deactivate" class="btn" disabled style="margin-left:6px;">Не копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rows = document.querySelectorAll(".link-row");
+    const curHost = document.getElementById("cur-host");
+    const curName = document.getElementById("cur-name");
+    const curSrc = document.getElementById("cur-src");
+    const curDst = document.getElementById("cur-dst");
+    const btnAdd = document.getElementById("btn-add");
+    const btnEdit = document.getElementById("btn-edit");
+    const btnCopyNow = document.getElementById("btn-copy-now");
+    const btnActivate = document.getElementById("btn-activate");
+    const btnDeactivate = document.getElementById("btn-deactivate");
+    const btnSchedule = document.getElementById("btn-schedule");
+    const btnDelete = document.getElementById("btn-delete");
+    const deleteLinkId = document.getElementById("delete-link-id");
+    const copyNowForm = document.createElement("form");
+    copyNowForm.method = "post";
+    const activateForm = document.createElement("form");
+    activateForm.method = "post";
+    const deactivateForm = document.createElement("form");
+    deactivateForm.method = "post";
+    const deleteForm = document.getElementById("delete-form");
+
+    let currentLinkId = null;
+
+    rows.forEach(row => {
+      row.addEventListener("click", () => {
+        rows.forEach(r => r.classList.remove("selected"));
+        row.classList.add("selected");
+
+        currentLinkId = row.dataset.linkId;
+        curHost.textContent = row.dataset.linkHost;
+        curName.value = row.dataset.linkName;
+        curSrc.value = row.dataset.linkSrc;
+        curDst.value = row.dataset.linkDst;
+
+        btnEdit.disabled = false;
+        btnSchedule.disabled = false;
+        btnDelete.disabled = false;
+        btnCopyNow.disabled = false;
+        btnActivate.disabled = false;
+        btnDeactivate.disabled = false;
+
+        deleteLinkId.value = currentLinkId;
+        deleteForm.setAttribute("action", "/ui/links/" + currentLinkId + "/delete");
+
+        copyNowForm.action = "/ui/links/" + currentLinkId + "/copy-now";
+        activateForm.action = "/ui/links/" + currentLinkId + "/activate";
+        deactivateForm.action = "/ui/links/" + currentLinkId + "/deactivate";
+      });
+    });
+
+    btnAdd.addEventListener("click", () => {
+      window.location.href = "/ui/links/new";
+    });
+
+    btnEdit.addEventListener("click", () => {
+      if (!currentLinkId) return;
+      window.location.href = "/ui/links/" + currentLinkId + "/edit";
+    });
+
+    btnCopyNow.addEventListener("click", () => {
+      if (!currentLinkId) return;
+      copyNowForm.submit();
+    });
+
+    btnActivate.addEventListener("click", () => {
+      if (!currentLinkId) return;
+      activateForm.submit();
+    });
+
+    btnDeactivate.addEventListener("click", () => {
+      if (!currentLinkId) return;
+      deactivateForm.submit();
+    });
+
+    btnSchedule.addEventListener("click", () => {
+      if (!currentLinkId) return;
+      window.location.href = "/ui/links/" + currentLinkId + "/schedule";
+    });
+  </script>
+</body>
+</html>
